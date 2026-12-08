@@ -16,10 +16,15 @@ lint:
 test:
 	$(PY) -m pytest -q
 
+# Executed copies go to build/ and replace the committed notebooks only after all five
+# succeed, so the tree stays clean while they run and each result's git_dirty flag
+# reflects real edits rather than the run's own output.
 notebooks:
-	cd notebooks && for nb in 01_experiment_case_study 02_portfolio_meta_analysis 03_simulations 04_headline_features; do \
-		jupyter nbconvert --to notebook --execute --inplace $$nb.ipynb || exit 1; \
+	mkdir -p build/notebooks
+	cd notebooks && for nb in 01_experiment_case_study 02_portfolio_meta_analysis 03_simulations 04_headline_features 05_robustness; do \
+		jupyter nbconvert --to notebook --execute --output-dir ../build/notebooks $$nb.ipynb || exit 1; \
 	done
+	cp build/notebooks/*.ipynb notebooks/
 
 site:
 	$(PY) scripts/build_site_data.py

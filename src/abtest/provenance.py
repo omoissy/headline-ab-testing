@@ -9,6 +9,10 @@ from importlib import metadata
 from .data import RAW_DIR, ROOT, SHA256, raw_path
 
 PACKAGES = ["numpy", "pandas", "scipy", "statsmodels", "matplotlib"]
+# Folders the pipeline itself writes. Results and figures saved there by an earlier
+# notebook in the same run must not mark later results dirty; edits anywhere else
+# (code, notebooks, config) still do.
+GENERATED_PATHS = ("reports", "docs/data")
 
 
 def _git(*args: str) -> str | None:
@@ -23,7 +27,7 @@ def collect(samples=("exploratory",), seeds: dict | None = None) -> dict:
 
     The checksums recorded are the *expected* ones; ``data.load_packages``
     refuses to load a file that does not match, so they describe what ran."""
-    status = _git("status", "--porcelain")
+    status = _git("status", "--porcelain", "--", ".", *(f":(exclude){p}" for p in GENERATED_PATHS))
     return {
         "generated_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "git_commit": _git("rev-parse", "HEAD"),
