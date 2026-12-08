@@ -27,7 +27,8 @@ jobs:
         run: pip install -e ".[dev]"
       - name: Dependency audit (fails on any known vulnerability)
         run: |
-          pip install pip-audit==2.10.1
+          # The runner's preinstalled setuptools (79.x on Python 3.11) has known CVEs.
+          pip install --upgrade "setuptools>=84.1.0" pip-audit==2.10.1
           pip-audit --skip-editable
       - name: Dependency audit of the exact pins in requirements.txt
         if: matrix.python-version == '3.13'  # numpy 2.5.4 in requirements.txt needs Python 3.12+
