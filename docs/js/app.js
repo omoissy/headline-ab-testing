@@ -241,7 +241,7 @@ function renderFeatures() {
   dotChart($("featChart"), f.map((x) => ({
     label: x.feature, v: x.odds_ratio - 1, lo: x.or_lo - 1, hi: x.or_hi - 1, hollow: !x.preregistered,
     color: x.replicated ? css("--s1") : css("--context"),
-    tip: `<b>${esc(x.feature)}</b><br>${signed(x.odds_ratio - 1, 1)} CTR within a test<br>95% CI ${signed(x.or_lo - 1, 1)} to ${signed(x.or_hi - 1, 1)}<br>Wins ${pct(x.win_rate, 0)} of head-to-head matchups<br>${x.replicated ? "Pre-registered and replicated" : x.preregistered ? "Pre-registered, not replicated" : "Not pre-registered (hypothesis only)"}${x.stable_every_year ? " · stable every year" : ""}`,
+    tip: `<b>${esc(x.feature)}</b><br>${signed(x.odds_ratio - 1, 1)} CTR within a test<br>95% CI ${signed(x.or_lo - 1, 1)} to ${signed(x.or_hi - 1, 1)}<br>Wins ${pct(x.win_rate, 0)} of head-to-head matchups<br>${x.replicated ? "Specified on the exploratory sample and replicated" : x.preregistered ? "Specified on the exploratory sample, not replicated" : "Not specified on the exploratory sample (hypothesis only)"}${x.stable_every_year ? " · stable every year" : ""}`,
   })), { xFmt: (v) => `${v > 0 ? "+" : ""}${Math.round(v * 100)}%`, xLabel: "Effect on CTR within a test (odds ratio − 1)", ref: 0, labelWidth: 170 });
 }
 
@@ -255,7 +255,7 @@ function renderKpis() {
   ];
   $("kpis").innerHTML = k.map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
   const p = SUMMARY.provenance;
-  $("footer").innerHTML = `Data: <a href="https://upworthy.natematias.com/">Upworthy Research Archive</a> (Matias et al., 2021, <em>Scientific Data</em>; CC BY 4.0), exploratory sample <code>sha256 ${p.inputs.exploratory.sha256.slice(0, 12)}…</code>.
+  $("footer").innerHTML = `Data: <a href="https://upworthy.natematias.com/">Upworthy Research Archive</a> (Matias, Munger, Aubin Le Quere and Ebersole, 2021, <em>Scientific Data</em>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This site shows headlines, impressions and clicks adapted from its exploratory sample (problem-window tests excluded, identical headlines pooled, statistics added), <code>sha256 ${p.inputs.exploratory.sha256.slice(0, 12)}…</code>.
     Built from commit <code>${(p.git_commit || "unknown").slice(0, 7)}</code> with Python ${p.python}, numpy ${p.packages.numpy}, statsmodels ${p.packages.statsmodels}.
     Code: <a href="https://github.com/omoissy/headline-ab-testing">github.com/omoissy/headline-ab-testing</a> (MIT).`;
 }

@@ -192,12 +192,12 @@ footer code { font-size: 12px; }
 
   <section id="features">
     <h2>What makes a headline win?</h2>
-    <p class="sub">The features were explored on 1,825 tests, pre-registered, and then confirmed on 8,794 tests the analysis had not seen. Effects are compared within each test, holding the story, image and audience fixed.</p>
-    <div class="card"><p class="meta" id="featTakeaway" style="font-size:14px;color:var(--ink)"></p><div class="chart" id="featChart"></div><p class="note">Confirmatory-sample estimates with 95% cluster-robust intervals. A filled dot means the feature was pre-registered and replicated. A hollow dot means it was not pre-registered.</p></div>
+    <p class="sub">The features were explored on 1,825 tests, specified on that exploratory sample, and then confirmed on 8,794 tests the analysis had not seen. Effects are compared within each test, holding the story, image and audience fixed.</p>
+    <div class="card"><p class="meta" id="featTakeaway" style="font-size:14px;color:var(--ink)"></p><div class="chart" id="featChart"></div><p class="note">Confirmatory-sample estimates with 95% cluster-robust intervals. A filled dot means the feature was specified on the exploratory sample and replicated. A hollow dot means it was not specified there (a hypothesis only).</p></div>
   </section>
 </main>
 
-<footer class="wrap" id="footer"></footer>
+<footer class="wrap" id="footer">Data: <a href="https://upworthy.natematias.com/">Upworthy Research Archive</a> (Matias, Munger, Aubin Le Quere and Ebersole, 2021, <em>Scientific Data</em>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This site shows headlines, impressions and clicks adapted from its exploratory sample. Code: <a href="https://github.com/omoissy/headline-ab-testing">github.com/omoissy/headline-ab-testing</a> (MIT).</footer>
 <div id="tooltip" role="tooltip"></div>
 <script type="module" src="js/app.js"></script>
 </body>

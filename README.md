@@ -3,7 +3,7 @@
 [![CI](https://github.com/omoissy/headline-ab-testing/actions/workflows/ci.yml/badge.svg)](https://github.com/omoissy/headline-ab-testing/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/live%20demo-open-2a78d6)](https://omoissy.github.io/headline-ab-testing/)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.13-blue)
-![Tests](https://img.shields.io/badge/tests-33%20passing-1baf7a)
+![Tests](https://img.shields.io/badge/tests-37%20passing-1baf7a)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
 **Which headline should we ship, how sure are we, and how big is the effect really?**
@@ -30,7 +30,7 @@ This project studies those questions on *real* experiments from the [Upworthy Re
 | 6 | **Winner's curse:** announced winning lifts (median +149%) shrink to +49% under empirical Bayes. | Random-effects meta-analysis + normal-normal shrinkage |
 | 7 | **"Bayesian" does not mean "safe".** A flat-prior P(B > A) > 95% rule would ship a challenger in 30% of tests. A hierarchical prior ships in 8%, close to calibrated Holm (9%). | Decision-rule comparison across 1,825 tests |
 | 8 | **Peeking is costly under both paradigms.** Checking every 200 impressions gives a 27% false-positive rate for the z-test and 42% for a Bayesian 95% rule. A Pocock boundary keeps it at 4%. | 40,000 simulated A/A tests |
-| 9 | **Headline-writing habits replicate, but they are weak:** longer headlines (+10% per 10 words), numbers (+6%) and "this/these" (+5%) help, and questions (−8%) hurt. Yet the longer headline wins only **55%** of head-to-head matchups, and the *shorter* one won a third of decisive duels. | Explored on 1,825 tests, pre-registered, confirmed on 8,794 new tests; robustness in notebook 05 |
+| 9 | **Headline-writing habits replicate, but they are weak:** longer headlines (+10% per 10 words), numbers (+6%) and "this/these" (+5%) help, and questions (−8%) hurt. Yet the longer headline wins only **55%** of head-to-head matchups, and the *shorter* one won a third of decisive duels. | Explored on 1,825 tests, specified on that exploratory sample, then confirmed on 8,794 new tests; robustness in notebook 05 |
 
 ---
 
@@ -41,7 +41,7 @@ This project studies those questions on *real* experiments from the [Upworthy Re
 | [`01_experiment_case_study`](notebooks/01_experiment_case_study.ipynb) | Should we ship headline B? | Experiment design, SRM, Wilson CIs, χ² omnibus, two-proportion z-tests, Bonferroni / Holm / BH, power & MDE, Beta-Binomial posteriors, P(best), expected loss, prior sensitivity, practical significance |
 | [`02_portfolio_meta_analysis`](notebooks/02_portfolio_meta_analysis.ipynb) | What do 1,825 tests say about the process? | SRM audit, A/A calibration, within-test vs portfolio-wide correction, DerSimonian–Laird random effects, empirical-Bayes shrinkage, frequentist vs Bayesian decision rules |
 | [`03_simulations`](notebooks/03_simulations.ipynb) | Why does it go wrong? | Monte Carlo: peeking (incl. Bayesian stopping), group-sequential (Pocock) boundaries, FWER/power vs number of arms, type M & type S errors, sample-size planning |
-| [`04_headline_features`](notebooks/04_headline_features.ipynb) | What makes a headline win? | Within-test fixed-effects WLS on log-odds, cluster-robust SEs, explore → pre-register → confirm on held-back data |
+| [`04_headline_features`](notebooks/04_headline_features.ipynb) | What makes a headline win? | Within-test fixed-effects WLS on log-odds, cluster-robust SEs, explore → specify on the exploratory sample → confirm on held-back data |
 | [`05_robustness`](notebooks/05_robustness.ipynb) | Are those rules strong enough to decide with? | Head-to-head win rates (cluster bootstrap), threshold sensitivity, stability by year, failure cases |
 
 ```
@@ -63,7 +63,7 @@ headline-ab-testing/
 ├── reports/figures/       # every figure in this README
 ├── reports/results/       # JSON/CSV behind every number quoted here, each with provenance
 ├── scripts/               # download_data.py (verified), build_site_data.py
-├── tests/                 # 33 tests: unit, data contracts, CLI, features, JS↔Python parity
+├── tests/                 # 37 tests: unit, data contracts, CLI, features, provenance, JS↔Python parity
 └── .github/               # CI workflow, issue + PR templates
 ```
 
@@ -157,7 +157,7 @@ A Bayesian analysis only protects against false winners when its prior carries r
 
 ![Features](reports/figures/14_headline_features.png)
 
-Eight features were tested on the exploratory sample with BH correction. The six with q < 0.10 were pre-registered and **all six replicated** on 8,794 new tests in the confirmatory sample (Holm p < 0.05, same direction). First-person words ("I / me / my") were significant only in the confirmatory sample. Because they were not pre-registered, they count as a hypothesis for the next round, not a finding. The negative-word result is consistent with Robertson et al. (2023), who studied the same archive.
+Eight features were tested on the exploratory sample with BH correction. The six with q < 0.10 were specified on the exploratory sample before testing on the confirmatory sample, and **all six replicated** on 8,794 new tests there (Holm p < 0.05, same direction). No separate, timestamped pre-registration (such as an OSF registration) was filed; the split rests on the notebook's order and the held-back confirmatory file. First-person words ("I / me / my") were significant only in the confirmatory sample. Because they were not among the features specified on the exploratory sample, they count as a hypothesis for the next round, not a finding. The negative-word result is consistent with Robertson et al. (2023), who studied the same archive.
 
 > These are within-test comparisons, so they hold the story, image and audience fixed. They are still observational with respect to the features: headline writers did not randomize *which* features to use.
 
@@ -211,15 +211,15 @@ This project follows a written engineering playbook:
 |---|---|
 | **Single source of truth** | `abtest.readout.analyze` powers the CLI and the site data. The browser port (`docs/js/stats.js`) is checked against Python by `tests/test_js_parity.py`. |
 | **Fail loudly on contract violations** | Input files are verified against pinned SHA-256 and row counts. Unknown samples, malformed CLI arms, and tests without exactly one control all raise errors. |
-| **Provenance** | Every `reports/results/*.json` records git commit, dirty flag, Python and package versions, input checksums and seeds. The site footer shows the commit it was built from. |
+| **Provenance** | Every `reports/results/*.json` records git commit, dirty flag (edits outside the generated `reports/` and `docs/data/`), Python and package versions, input checksums and seeds. The site footer shows the commit it was built from. |
 | **Reproduce before extending** | After the 1.1 refactor, all four results files were regenerated and compared field by field with 1.0: they are identical. |
-| **Tests beyond "it runs"** | 33 tests: statistics against statsmodels and known answers, data-contract fixtures (control selection, pooling, the exclusion window), CLI end to end, and JS↔Python parity. |
-| **Exploration vs confirmation** | Headline features are explored on one sample, pre-registered, and confirmed on a held-back sample. The archive's holdout sample is never touched. |
+| **Tests beyond "it runs"** | 37 tests: statistics against statsmodels and known answers, data-contract fixtures (control selection, pooling, the exclusion window), CLI end to end, provenance dirty-flag checks, and JS↔Python parity. |
+| **Exploration vs confirmation** | Headline features are explored on one sample, specified there before testing, and confirmed on a held-back sample. The archive's holdout sample is never touched. |
 | **Reviewable history** | CI on every PR (Python 3.11 and 3.13), issue and PR templates, a changelog, and SemVer. |
 
 ## Skills demonstrated
 
-**Experimentation and statistics:** A/B/n test design, sample-ratio-mismatch checks, A/A calibration, two-proportion z-tests, Wilson intervals, Holm / Bonferroni / Benjamini–Hochberg, power and MDE, group-sequential (Pocock) boundaries, Beta-Binomial Bayesian inference (P(best), expected loss), random-effects meta-analysis, empirical-Bayes shrinkage, type M/S errors, fixed-effects regression with cluster-robust SEs, and pre-registered confirmation.
+**Experimentation and statistics:** A/B/n test design, sample-ratio-mismatch checks, A/A calibration, two-proportion z-tests, Wilson intervals, Holm / Bonferroni / Benjamini–Hochberg, power and MDE, group-sequential (Pocock) boundaries, Beta-Binomial Bayesian inference (P(best), expected loss), random-effects meta-analysis, empirical-Bayes shrinkage, type M/S errors, fixed-effects regression with cluster-robust SEs, and confirmation on a held-back sample.
 
 **Engineering:** Python packaging and CLI design, pytest (unit, contract, parity), GitHub Actions CI, ruff, data integrity and provenance, reproducible notebooks, and a dependency-free interactive web app (vanilla JS + SVG) deployed on GitHub Pages.
 
@@ -232,7 +232,7 @@ git clone https://github.com/omoissy/headline-ab-testing && cd headline-ab-testi
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"              # or: pip install -r requirements.txt && pip install -e .  (exact pins)
 python scripts/download_data.py      # ~80 MB from OSF, checksum-verified
-pytest -q                            # 33 tests
+pytest -q                            # 37 tests
 make notebooks site                  # re-execute notebooks 01–05, rebuild docs/data
 make serve                           # open http://localhost:8000
 ```
@@ -240,7 +240,7 @@ Or run `make all`. Every number in this README is written to `reports/results/` 
 
 ## Data, limitations and ethics
 
-- **Data:** Matias, J. N., Munger, K., Aubin Le Quere, M., & Ebersole, C. (2021). *The Upworthy Research Archive, a time series of 32,487 experiments in U.S. media.* Scientific Data 8, 195. Licensed CC BY 4.0. The raw data is not redistributed here. The download script fetches it from [OSF](https://osf.io/jd64p/). The archive's **holdout** sample is never used.
+- **Data:** Matias, J. N., Munger, K., Aubin Le Quere, M., & Ebersole, C. (2021). *The Upworthy Research Archive, a time series of 32,487 experiments in U.S. media.* Scientific Data 8, 195. Published by Cornell University under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/), per the [archive page](https://upworthy.natematias.com/). The raw CSV files are not redistributed here; the download script fetches them from [OSF](https://osf.io/jd64p/). The site data in `docs/data/` (`tests.json`, `summary.json`) does contain material adapted from the exploratory sample: headline text, impressions and clicks per arm, plus statistics computed from them, with tests in the problem window excluded and identical headlines pooled. That adapted data is shared under the same CC BY 4.0 terms, credited to the archive's authors. The archive's **holdout** sample is never used.
 - **Aggregate data only:** impressions, not people. Visitor-level correlation is handled through A/A calibration and cluster-robust SEs, not modelled directly.
 - **Control definition:** Upworthy had no formal control, so the first-drafted headline plays that role.
 - **Problem window:** tests from 25 Jun 2013 to 10 Jan 2014 are excluded, following the maintainers' guidance.
