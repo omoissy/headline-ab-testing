@@ -8,9 +8,15 @@
 
 **Which headline should we ship, how sure are we, and how big is the effect really?**
 
+A reproducible study and CLI that compares frequentist and Bayesian A/B testing on 1,825 real headline experiments.
+
+**Headline result:** in the case study, headline B beat the original by about +124% (Holm p = 3.5×10⁻⁵). Across 6,529 challenger-vs-control comparisons, multiple-comparison correction plus calibration cut 690 apparent winners to 230 ([Key findings](#key-findings)).
+
 > **[▶ Try the interactive lab](https://omoissy.github.io/headline-ab-testing/)**: explore all 1,825 real experiments, analyze your own A/B test (frequentist + Bayesian), size a test, and watch peeking create false winners in your browser.
 >
 > **Or from the terminal:** `pip install git+https://github.com/omoissy/headline-ab-testing` then `abtest analyze A=41/7165 B=92/7164`
+
+![abtest analyze on a three-arm test: B wins after Holm correction, calibrated with phi = 1.67](assets/abtest-cli.gif)
 
 This project studies those questions on *real* experiments from the [Upworthy Research Archive](https://upworthy.natematias.com/), a public record of every headline A/B test Upworthy ran from 2013 to 2015. It starts with one experiment analysed end to end, then applies the same methods to more than 1,800 tests. That is where most textbook A/B testing advice gets tested against reality.
 
