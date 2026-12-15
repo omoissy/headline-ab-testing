@@ -242,7 +242,7 @@ pytest -q                            # 37 tests
 make notebooks site                  # re-execute notebooks 01–05, rebuild docs/data
 make serve                           # open http://localhost:8000
 ```
-Or run `make all`. Every number in this README is written to `reports/results/` by the notebooks.
+Or run `make all`. Before opening a pull request, run `make verify`: it runs the same lint, tests and CLI check as CI. Every number in this README is written to `reports/results/` by the notebooks.
 
 ## Data, limitations and ethics
 
