@@ -91,3 +91,29 @@ def test_cli_end_to_end(capsys):
 def test_cli_rejects_bad_arms(bad):
     with pytest.raises(SystemExit):
         cli.main(["analyze", *bad])
+
+
+@pytest.mark.parametrize("argv, message", [
+    (["analyze", "A=5/100", "B=6/100", "--prior", "1"], "prior must be two numbers"),
+    (["analyze", "A=5/100", "B=6/100", "--prior", "1,0"], "prior b must be"),
+    (["analyze", "A=5/100", "B=6/100", "--phi", "0"], "phi must be"),
+    (["analyze", "A=5/100", "B=6/100", "--phi", "-1"], "phi must be"),
+    (["analyze", "A=5/100", "B=6/100", "--alpha", "2"], "alpha must be"),
+    (["size", "--baseline", "0", "--lift", "0.1"], "baseline must be"),
+    (["size", "--baseline", "0.01", "--lift", "0"], "lift must be"),
+    (["size", "--baseline", "0.01", "--lift", "0.1", "--arms", "1"], "--arms must be at least 2"),
+    (["size", "--baseline", "0.01", "--lift", "0.1", "--phi", "0"], "phi must be"),
+    (["mde", "--baseline", "0.01", "--n", "0"], "n_per_arm must be"),
+])
+def test_cli_rejects_bad_options_with_a_message(argv, message, capsys):
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main(argv)
+    assert exit_info.value.code == 2
+    assert message in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("kwargs", [{"phi": 0}, {"alpha": 1.5}, {"prior": (1,)}, {"prior": (1, -1)}])
+def test_readout_rejects_bad_settings(kwargs):
+    arms = cli.parse_arms(["A=41/7165", "B=92/7164"])
+    with pytest.raises(ValueError):
+        analyze(arms, draws=1_000, **kwargs)

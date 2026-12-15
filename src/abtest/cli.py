@@ -13,7 +13,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from . import power
+from . import checks, power
 from .readout import DECISION_RULE, analyze
 
 ARM = re.compile(r"^(?P<label>[^=]+)=(?P<clicks>\d+)/(?P<n>\d+)$")
@@ -96,22 +96,27 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--power", type=float, default=0.8)
 
     args = parser.parse_args(argv)
-    if args.command == "analyze":
-        try:
+    try:
+        if args.command == "analyze":
             arms = parse_arms(args.arms)
-            prior = tuple(float(x) for x in args.prior.split(","))
-        except (argparse.ArgumentTypeError, ValueError) as e:
-            parser.error(str(e))
-        print(format_report(analyze(arms, alpha=args.alpha, phi=args.phi, prior=prior, seed=args.seed), args.phi))
-    elif args.command == "size":
-        alpha = args.alpha / max(args.arms - 1, 1)
-        n = int(np.ceil(power.sample_size_per_arm(args.baseline, args.lift, alpha=alpha, power=args.power) * args.phi))
-        print(f"{n:,} impressions per arm ({n * args.arms:,} total across {args.arms} arms) to detect "
-              f"{args.lift:+.0%} on a {args.baseline:.2%} baseline with {args.power:.0%} power, "
-              f"alpha {alpha:.4g} per comparison" + (f", phi {args.phi:g}" if args.phi != 1 else ""))
-    else:
-        print(f"Minimum detectable lift: {power.mde(args.baseline, args.n, alpha=args.alpha, power=args.power):+.1%} "
-              f"({args.n:,} impressions per arm, {args.baseline:.2%} baseline, {args.power:.0%} power)")
+            prior = checks.beta_prior(args.prior.split(","))
+            print(format_report(analyze(arms, alpha=args.alpha, phi=args.phi, prior=prior, seed=args.seed), args.phi))
+        elif args.command == "size":
+            if args.arms < 2:
+                raise ValueError(f"--arms must be at least 2 (control plus one challenger), got {args.arms}")
+            checks.positive("phi", args.phi)
+            alpha = checks.open_unit("alpha", args.alpha) / (args.arms - 1)
+            n = int(np.ceil(power.sample_size_per_arm(args.baseline, args.lift, alpha=alpha, power=args.power)
+                            * args.phi))
+            print(f"{n:,} impressions per arm ({n * args.arms:,} total across {args.arms} arms) to detect "
+                  f"{args.lift:+.0%} on a {args.baseline:.2%} baseline with {args.power:.0%} power, "
+                  f"alpha {alpha:.4g} per comparison" + (f", phi {args.phi:g}" if args.phi != 1 else ""))
+        else:
+            lift = power.mde(args.baseline, args.n, alpha=args.alpha, power=args.power)
+            print(f"Minimum detectable lift: {lift:+.1%} "
+                  f"({args.n:,} impressions per arm, {args.baseline:.2%} baseline, {args.power:.0%} power)")
+    except (argparse.ArgumentTypeError, ValueError) as e:
+        parser.error(str(e))
     return 0
 
 

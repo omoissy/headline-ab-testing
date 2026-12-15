@@ -1,7 +1,7 @@
 PY ?= python
 NOTEBOOKS := $(sort $(wildcard notebooks/[0-9][0-9]_*.ipynb))
 
-.PHONY: all install data lint test smoke verify notebooks site serve
+.PHONY: all install data lint typecheck test smoke verify notebooks site serve
 
 all: install data lint test notebooks site
 
@@ -14,6 +14,9 @@ data:
 lint:
 	ruff check src scripts tests
 
+typecheck:
+	mypy
+
 test:
 	$(PY) -m pytest -q
 
@@ -21,7 +24,7 @@ smoke:
 	abtest analyze A=41/7165 B=92/7164 C=38/7068 --phi 1.67
 
 # The same checks CI runs on every pull request. Run this before pushing.
-verify: lint test smoke
+verify: lint typecheck test smoke
 
 # Every notebook named like 01_*.ipynb is run, in order, so a new one is picked up
 # without editing this file. Executed copies go to build/ and replace the committed

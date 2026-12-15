@@ -33,5 +33,15 @@ jobs:
       - name: Dependency audit of the exact pins in requirements.txt
         if: matrix.python-version == '3.13'  # numpy 2.5.4 in requirements.txt needs Python 3.12+
         run: pip-audit -r requirements.txt
-      - name: Lint, unit, contract, CLI and JS-parity tests, CLI smoke test
+      - name: Lint, type check, unit, contract, CLI and JS-parity tests, CLI smoke test
         run: make verify
+
+  commits:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Commit authors and trailers
+        run: python3 scripts/check_commits.py "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"

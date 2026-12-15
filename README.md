@@ -3,7 +3,6 @@
 [![CI](https://github.com/omoissy/headline-ab-testing/actions/workflows/ci.yml/badge.svg)](https://github.com/omoissy/headline-ab-testing/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/live%20demo-open-2a78d6)](https://omoissy.github.io/headline-ab-testing/)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.13-blue)
-![Tests](https://img.shields.io/badge/tests-37%20passing-1baf7a)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
 **Which headline should we ship, how sure are we, and how big is the effect really?**
@@ -69,7 +68,7 @@ headline-ab-testing/
 ├── reports/figures/       # every figure in this README
 ├── reports/results/       # JSON/CSV behind every number quoted here, each with provenance
 ├── scripts/               # download_data.py (verified), build_site_data.py
-├── tests/                 # 37 tests: unit, data contracts, CLI, features, provenance, JS↔Python parity
+├── tests/                 # unit, data contracts, CLI, features, provenance, JS↔Python parity
 └── .github/               # CI workflow, issue + PR templates
 ```
 
@@ -219,7 +218,7 @@ This project follows a written engineering playbook:
 | **Fail loudly on contract violations** | Input files are verified against pinned SHA-256 and row counts. Unknown samples, malformed CLI arms, and tests without exactly one control all raise errors. |
 | **Provenance** | Every `reports/results/*.json` records git commit, dirty flag (edits outside the generated `reports/` and `docs/data/`), Python and package versions, input checksums and seeds. The site footer shows the commit it was built from. |
 | **Reproduce before extending** | After the 1.1 refactor, all four results files were regenerated and compared field by field with 1.0: they are identical. |
-| **Tests beyond "it runs"** | 37 tests: statistics against statsmodels and known answers, data-contract fixtures (control selection, pooling, the exclusion window), CLI end to end, provenance dirty-flag checks, and JS↔Python parity. |
+| **Tests beyond "it runs"** | Statistics against statsmodels and known answers, data-contract fixtures (control selection, pooling, the exclusion window), CLI end to end, provenance dirty-flag checks, and JS↔Python parity. |
 | **Exploration vs confirmation** | Headline features are explored on one sample, specified there before testing, and confirmed on a held-back sample. The archive's holdout sample is never touched. |
 | **Reviewable history** | CI on every PR (Python 3.11 and 3.13), issue and PR templates, a changelog, and SemVer. |
 
@@ -238,11 +237,11 @@ git clone https://github.com/omoissy/headline-ab-testing && cd headline-ab-testi
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"              # or: pip install -r requirements.txt && pip install -e .  (exact pins)
 python scripts/download_data.py      # ~80 MB from OSF, checksum-verified
-pytest -q                            # 37 tests
+pytest -q                            # unit, contract, CLI and parity tests
 make notebooks site                  # re-execute notebooks 01–05, rebuild docs/data
 make serve                           # open http://localhost:8000
 ```
-Or run `make all`. Before opening a pull request, run `make verify`: it runs the same lint, tests and CLI check as CI. Every number in this README is written to `reports/results/` by the notebooks.
+Or run `make all`. Before opening a pull request, run `make verify`: it runs the same lint, type check, tests and CLI check as CI. Every number in this README is written to `reports/results/` by the notebooks.
 
 ## Data, limitations and ethics
 

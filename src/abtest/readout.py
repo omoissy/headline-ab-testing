@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 
 from . import bayesian as bayes
+from . import checks
 from . import frequentist as fq
 
 DECISION_RULE = ("ship the best challenger only if it beats control after Holm correction "
@@ -20,6 +21,8 @@ def analyze(arms: pd.DataFrame, alpha: float = 0.05, phi: float = 1.0, prior=(1.
     calibrated by it, and the posteriors use phi-discounted counts (each
     impression carries 1/phi of a binomial trial's information).
     """
+    alpha, phi = checks.open_unit("alpha", alpha), checks.positive("phi", phi)
+    prior = checks.beta_prior(prior)
     if arms["is_control"].sum() != 1:
         raise ValueError("arms must contain exactly one control row")
     lo, hi = fq.wilson_ci(arms["clicks"], arms["impressions"], alpha=alpha)
