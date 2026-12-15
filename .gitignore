@@ -8,3 +8,4 @@ data/raw/
 *.egg-info/
 *.part
 build/
+.hypothesis/
