@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, assume, given, settings
 from hypothesis import strategies as st
 from hypothesis.extra.numpy import arrays
 from statsmodels.stats.multitest import multipletests
@@ -83,6 +83,11 @@ def test_readout_ignores_challenger_order(arms, data):
     order = [0] + data.draw(st.permutations(range(1, len(arms))))
     a = analyze(arms_frame(arms), draws=4_000, seed=0)
     b = analyze(arms_frame([arms[i] for i in order]), draws=4_000, seed=0)
+    # P(best) and expected loss are estimated from 4,000 posterior draws, and
+    # reordering the arms changes which draws each arm gets. Only compare
+    # decisions that are not within that sampling noise of a threshold.
+    best = a["table"].set_index("label").loc[a["best"]]
+    assume(abs(best["p_best"] - 0.95) > 0.02 and abs(best["expected_loss"] - 1e-4) > 5e-5)
     assert a["ship"] == b["ship"]
     assert sorted(a["table"]["p_holm"].dropna()) == pytest.approx(sorted(b["table"]["p_holm"].dropna()))
 
