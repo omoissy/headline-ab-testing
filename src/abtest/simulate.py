@@ -47,13 +47,16 @@ def _pocock_nominal(looks, alpha, n_sims=200_000, seed=7):
 
 
 def rejections(pv, method, alpha=0.05):
-    """Vectorised multiple-testing decisions, one family per row of ``pv``."""
+    """Vectorised multiple-testing decisions, one family per row of ``pv``.
+
+    Every method rejects at p <= threshold, the same boundary statsmodels'
+    ``multipletests`` uses, so a p-value exactly on the line is treated alike."""
     pv = np.asarray(pv, float)
     m = pv.shape[1]
     if method == "none":
-        return pv < alpha
+        return pv <= alpha
     if method == "bonferroni":
-        return pv < alpha / m
+        return pv <= alpha / m
     order = np.argsort(pv, axis=1)
     sorted_p = np.take_along_axis(pv, order, axis=1)
     i = np.arange(1, m + 1)
