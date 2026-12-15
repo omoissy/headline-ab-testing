@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import matplotlib as mpl
+from cycler import cycler
 
 FIG_DIR = Path(__file__).resolve().parents[2] / "reports" / "figures"
 
@@ -47,7 +48,7 @@ def apply_style():
         "axes.spines.right": False,
         "axes.grid": True,
         "axes.axisbelow": True,
-        "axes.prop_cycle": mpl.cycler(color=SERIES),
+        "axes.prop_cycle": cycler(color=SERIES),
         "grid.color": GRID,
         "grid.linewidth": 0.6,
         "grid.linestyle": "-",

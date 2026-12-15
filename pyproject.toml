@@ -13,7 +13,7 @@ authors = [{ name = "omoissy" }]
 dependencies = ["numpy>=2.0", "pandas>=3.1.2", "scipy>=1.13", "statsmodels>=0.14", "matplotlib>=3.8"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.17.6", "jupyter", "nbconvert", "ipykernel"]
+dev = ["pytest>=8", "mypy>=2.4", "ruff>=0.17.6", "jupyter", "nbconvert", "ipykernel"]
 
 [project.scripts]
 abtest = "abtest.cli:main"
@@ -28,6 +28,14 @@ extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src", "scripts"]
+check_untyped_defs = true
+warn_unused_ignores = true
+# The scientific stack ships without complete type stubs.
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
